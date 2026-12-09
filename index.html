@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-ELMUFgCFB8Iq4jY63daGouGWlW2JcHluCCvq62CU7/Q='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://monitor-site-d5110-default-rtdb.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com 'sha256-e+lMf34iuBEdKewvXwuFYgh6T13GAfQ+xCx5didrJpM='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://monitor-site-d5110-default-rtdb.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <title>Monitor de visitas</title>
@@ -200,8 +200,8 @@
         <div id="erro-login" class="aviso erro" role="alert" hidden></div>
         <div id="msg-senha" class="aviso ok" role="status" hidden></div>
         <div class="campo">
-          <label for="email">E-mail</label>
-          <input type="email" id="email" placeholder="voce@exemplo.com" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false">
+          <label for="email">Usuário ou e-mail</label>
+          <input type="text" id="email" placeholder="jonatasnapivosk ou voce@exemplo.com" autocomplete="username" autocapitalize="none" spellcheck="false">
         </div>
         <div class="campo">
           <div class="linha-rotulo">
@@ -519,7 +519,7 @@ document.addEventListener("visibilitychange", function () {
 
 /* ---------- Login ---------- */
 function mensagemErro(codigo) {
-  if (codigo === "auth/wrong-password" || codigo === "auth/invalid-credential" || codigo === "auth/user-not-found") return "E-mail ou senha incorretos. Confira os dados ou toque em “Esqueci a senha”.";
+  if (codigo === "auth/wrong-password" || codigo === "auth/invalid-credential" || codigo === "auth/user-not-found") return "Usuário/e-mail ou senha incorretos. Confira os dados ou toque em “Esqueci a senha”.";
   if (codigo === "auth/too-many-requests") return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
   if (codigo === "auth/invalid-email") return "Esse e-mail não parece válido. Confira se digitou certo.";
   if (codigo === "auth/network-request-failed") return "Sem conexão. Verifique a internet e tente de novo.";
@@ -540,7 +540,11 @@ $("form-login").addEventListener("submit", function (ev) {
   ev.preventDefault();
   var email = $("email").value.trim(), senha = $("senha").value, botao = $("btn-entrar");
   mostrarOk(""); mostrarErro("");
-  if (!email) { mostrarErro("Digite o seu e-mail.", $("email")); return; }
+  if (!email) { mostrarErro("Digite o seu usuário ou e-mail.", $("email")); return; }
+  if (email.indexOf("@") === -1) {
+    if (email.toLowerCase() === "jonatasnapivosk") { email = DONOS[0]; }
+    else { mostrarErro("Usuário não encontrado.", $("email")); return; }
+  }
   if (!senha) { mostrarErro("Digite a sua senha.", $("senha")); return; }
   botao.disabled = true;
   botao.innerHTML = '<span class="spinner" aria-hidden="true"></span>Entrando...';
@@ -560,7 +564,11 @@ $("btn-ver-senha").addEventListener("click", function () {
 $("link-senha").addEventListener("click", function () {
   var email = $("email").value.trim(), botao = this;
   mostrarOk("");
-  if (!email) { mostrarErro("Digite o e-mail acima para receber o link de redefinição.", $("email")); return; }
+  if (!email) { mostrarErro("Digite o usuário ou e-mail acima para receber o link de redefinição.", $("email")); return; }
+  if (email.indexOf("@") === -1) {
+    if (email.toLowerCase() === "jonatasnapivosk") { email = DONOS[0]; }
+    else { mostrarErro("Usuário não encontrado.", $("email")); return; }
+  }
   mostrarErro("");
   botao.disabled = true;
   auth.sendPasswordResetEmail(email).then(function () {
